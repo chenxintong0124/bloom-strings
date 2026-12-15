@@ -1,0 +1,15 @@
+<canvas id="sky" width="200" height="125" aria-hidden="true"></canvas>
+<header>
+ <h1><img alt="Bloom Strings · 弦上花开" src="BRAND"></h1>
+ <div id="switch" role="group" aria-label="演奏模式">
+  <button id="mine" data-icon="Harp" aria-pressed="true">自由弹奏</button>
+  <button id="guided" data-icon="Music" aria-pressed="false">选曲跟弹</button>
+ </div>
+ <nav aria-label="花琴工具">
+  <button id="mute" data-icon="Volume2">静音</button>
+  <button id="zoom" data-icon="ZoomIn">放大</button>
+  <button id="guideBtn" data-icon="CircleHelp" aria-haspopup="dialog">演奏指南</button>
+ </nav>
+</header>
+<div id="stage" role="application" aria-label="轻点花铃或横划演奏，点新开的花回听。">
+ <div id="coach" hidden aria-hidden="true"><div><strong></strong><span></span></div></div>

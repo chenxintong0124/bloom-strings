@@ -1,0 +1,108 @@
+<footer>
+ <div id="finishCaption" hidden></div>
+ <section id="book" hidden aria-labelledby="songTitle">
+  <h2 id="songTitle">选择曲目</h2>
+  <button id="closeBook" data-icon="X" aria-label="关闭选曲，回到自由弹奏"></button>
+  <div id="songs" role="group" aria-label="可选曲目"></div>
+  <div class="bookFoot" id="songFoot"><small>试听不会留下演奏记录</small><button id="startSong" disabled data-icon="ArrowRight">开始跟弹</button></div>
+  <div id="versionPanel" hidden>
+   <div id="versionList" role="group" aria-label="已存演奏"></div>
+   <div id="emptyVersions">
+    <svg class="icon" aria-hidden="true"><use href="#iHistory"/></svg>
+    <strong>还没有历史版本</strong><p>弹一段，点「保存」就能在这里找到它。</p>
+   </div>
+   <div class="bookFoot"><small>仅保存在当前浏览器</small>
+    <button id="restoreVersion" data-icon="ArrowRight" disabled>恢复此版本</button>
+    <button id="versionReturn" data-icon="ArrowRight" hidden>返回弹奏</button>
+   </div>
+  </div>
+ </section>
+ <div id="player">
+  <div id="hint" role="status"></div>
+  <div id="songProgress" hidden>
+   <canvas id="pieceArt" width="156" height="156" aria-hidden="true"></canvas>
+   <strong id="songName"></strong>
+   <div class="track"><b id="progress"></b></div>
+   <small id="count"></small>
+   <button id="changeSong" data-icon="ListMusic">换曲</button>
+  </div>
+  <div class="bar" id="actions" aria-label="演奏操作">
+   <button id="undo" data-icon="Undo2" hidden>撤销</button>
+   <button id="redo" data-icon="Redo2" hidden>重做</button>
+   <i class="split"></i>
+   <button id="listen" data-icon="Play" hidden>回放</button>
+   <input type="range" id="seek" aria-label="逐音查看花开进度" min="0" max="32" value="0" hidden>
+   <span id="edition" hidden></span>
+   <button id="keep" data-icon="Save" hidden>保存</button>
+   <button id="load" data-icon="History" aria-controls="versionPanel" aria-expanded="false" hidden>历史版本</button>
+   <i class="split"></i>
+   <button id="reset" data-icon="Eraser" hidden>清空</button>
+   <button id="exitPeak" data-icon="ArrowLeft" hidden>返回</button>
+   <button id="exitCombine" data-icon="ArrowLeft" hidden>退出合花</button>
+  </div>
+ </div>
+</footer>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+ <div class="dialogHead">
+  <h2 id="guideTitle">演奏指南<small class="version">渐变 02</small></h2>
+  <button id="close" aria-label="关闭演奏指南" data-icon="X"></button>
+ </div>
+ <div class="guideTabs" role="tablist" aria-label="帮助主题">
+  <button id="basicTab" role="tab" aria-controls="basic" aria-selected="true">怎么弹</button>
+  <button id="bloomTab" role="tab" aria-controls="bloom" aria-selected="false">花怎么开</button>
+  <button id="recordTab" role="tab" aria-controls="record" aria-selected="false">回听与保存</button>
+ </div>
+ <div class="guideBody">
+  <section id="basic" role="tabpanel" aria-labelledby="basicTab">
+   <canvas class="detail" width="864" height="240" aria-label="弦尾的粉色花铃，亮起的花铃是跟弹的下一音"></canvas>
+   <h3>拨动弦尾的粉色花铃</h3>
+   <p>轻点弹一个音，按住左右滑动就能连弹。想把花铃看得更清楚，点右上角的放大镜。</p>
+   <h3>跟着亮起的花铃弹</h3>
+   <p>点「选曲跟弹」，可以先试听。选中曲名，再点「开始跟弹」。跟着亮光逐个点花铃，前两音有提示。弹错也会发声、长花，亮光会等你弹对再移动。你可以随时换曲或切回自由弹奏，已弹的音和花都会保留。</p>
+   <details>
+    <summary>调音与键盘</summary>
+    <p>按住花铃向上或向下拖动，可升高或降低一级。松手保留音高，拖回原位恢复。跟弹时使用曲目原音。</p>
+    <div id="strings" role="group" aria-label="自由弹奏配弦">
+     <button id="t28">标准配弦</button><button id="t23">初版配弦</button>
+    </div>
+    <p class="note">配弦只影响之后的自由弹奏。键盘从左到右依次对应 14 个花铃。</p>
+    <div class="keyboard" aria-label="键盘按键顺序">Z X C V B N M　 A S D F G H J</div>
+   </details>
+  </section>
+  <section id="bloom" role="tabpanel" aria-labelledby="bloomTab" hidden>
+   <div class="phases">
+    <span><canvas width="192" height="160" aria-hidden="true"></canvas>第一轮 · 花苞</span><i></i>
+    <span><canvas width="192" height="160" aria-hidden="true"></canvas>第二轮 · 小花</span><i></i>
+    <span><canvas width="192" height="160" aria-hidden="true"></canvas>第三轮 · 垂铃</span>
+   </div>
+   <h3>每拨一音，花枝就长一点</h3>
+   <p>在同一枝上积累五次，花苞会开成小花。不同的音凑成一组，重复几组就能长出大花。原来的小花也会留下。</p>
+   <h3>试着在右下方合出垂铃</h3>
+   <p>从空琴开始，依次拨左起第 1、9、5、6、7、8 朵花铃，重复三轮。点「跟着合花」就会逐个亮起。</p>
+   <p class="note">试听、示范和预览都不会改动你的演奏。</p>
+   <div class="row"><button id="show" data-icon="Flower2">预览盛开 · 1024 音</button></div>
+  </section>
+  <section id="record" role="tabpanel" aria-labelledby="recordTab" hidden>
+   <h3>点一朵花，听它怎么长出来</h3>
+   <p>点琴身上新开的小花，回听附近的乐句。点合成的大花，听组成它的那组音。停顿过的地方会有回听提示。</p>
+   <h3>保存喜欢的演奏</h3>
+   <p>在「自由弹奏」下点「保存」，每次都会留下当时的花形、节奏和音高。点「历史版本」选一段预览，确认后再恢复。</p>
+   <h3>撤销、重做与清空</h3>
+   <p>撤销和重做每次改变一个音。撤销后弹新音，就不能再重做。清空前会自动保存，清空或恢复旧版后，点「撤销」可以整段回退。</p>
+   <p class="note" id="storageHint"></p>
+   <details><summary>听听停顿和顺序的区别</summary>
+    <p>留意停顿后亮起的花，或听一遍重新排列的《两只老虎》。</p>
+    <div class="row"><button id="pause" data-icon="Play">听停顿示范</button><button id="mix" data-icon="Repeat2">听换序示范</button></div>
+   </details>
+  </section>
+ </div>
+ <div class="dialogFoot">
+  <button id="backToHarp" class="solid">回到花琴</button>
+  <button id="combine" class="solid" hidden>跟着合花</button>
+ </div>
+</dialog>
+<dialog id="confirmBox" aria-labelledby="askTitle" aria-describedby="askBody">
+ <h2 id="askTitle"></h2><p id="askBody"></p>
+ <form method="dialog" class="dialogFoot"><button value="cancel" autofocus>取消</button><button id="accept" class="solid" value="ok"></button></form>
+</dialog>
