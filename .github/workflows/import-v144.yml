@@ -1,0 +1,152 @@
+name: Import Bloom Strings v144
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-v144.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'chenxintong0124/bloom-strings'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Import verified site and editable sources
+        shell: bash
+        run: |
+          set -eu
+          test ! -e docs && test ! -e src || exit 0
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess, hashlib, base64
+
+          # 导入已发布的静态文件，去掉托管平台在网页末尾添加的脚本。
+          site = 'https://xianshang-huakai.chen740888876.chatgpt.site/'
+          for name, size, digest in [
+              ('art0.png', 1861203, 'dbd59430aa55ad47d031b2a3ed15f7188fa909983e650548bba24c82eb723802'),
+              ('art1.png', 2010410, '86f16ff0a9a0e4f42cb6398969d0132a680c00cf2345c250054189749d3b6dcb'),
+              ('art2.png', 2060187, 'e0a94f9fec1a6c4611520b08d62ac3d77cf78111a1784751a98160b05203a4d6'),
+              ('art3.png', 2327276, '3ff0aa6c588375842086a27eaf81041a59e653783e4110d391fd646159eb0ded'),
+              ('art4.png', 2479519, 'bd97f1699fd0f3ce6d2a8acc4a611cbdc0b3303a3aa8fafc7cf097b00cff0bb4'),
+              ('gradient-01/harp.js', 4556202, 'abde1f1a1208051b919009a42b702341be50807d4e48104711f6581cdcb1eb4b'),
+              ('gradient-01/index.html', 140025, '3c4408e7d39b219acc77377764a1b2dd523c70d81fa5787a8a3b7dca98c2a4ef'),
+              ('harp.js', 4563526, 'f5871ed8e8ca22df2284d3c81d6d34c63a52de5d0816690566fd07511deab81d'),
+              ('harp.mp3', 121868, 'daaead4f44068297534c5633ae4bc078cc578caf7eb715a5a1490fd7fb6ff1c0'),
+              ('index.html', 147238, 'a620b74aab4c11ea654321786feea937e167b8e142ffc2bc53b1da7450a4d125'),
+              ('parts0.png', 1463368, '0803d0e9c84afc3f17a686a95c1f403fc32f42ea576858c98bfe23c6a2873ab2'),
+              ('parts1.png', 2847106, '2af67eb466306bab6ba6c8fdd878d6af65a0e1dd2b5da34240c77caf77fe265a'),
+          ]:
+              path = Path('docs', name)
+              path.parent.mkdir(parents=True, exist_ok=True)
+              print('Verifying', name, flush=True)
+              data = subprocess.check_output(['curl', '-fsS', '--retry', '3', '--max-time', '60', site + name])
+              if name.endswith('.html'):
+                  data = data[:size]
+              if hashlib.sha256(data).hexdigest() != digest:
+                  raise ValueError(name)
+              if name == 'gradient-01/index.html':
+                  data = data.replace(b'src="/gradient-01/harp.js"', b'src="harp.js"').replace(b'src="/', b'src="../')
+              path.write_bytes(data)
+          Path('docs/.nojekyll').touch()
+
+          # 按原始构建顺序还原可编辑文件。仅按字节切片，不执行下载的脚本。
+          Path('src/files').mkdir(parents=True, exist_ok=True)
+          html = Path('docs/index.html').read_bytes()
+          js = Path('docs/harp.js').read_bytes()
+          Path('src/audio.js').write_bytes(js[0:4478863])
+          Path('src/bell.js').write_bytes(html[117013:121058])
+          Path('src/compose.js').write_bytes(js[4493847:4500016])
+          Path('src/concert.json').write_bytes(js[4509215:4531611])
+          Path('src/controls.html').write_bytes(html[107428:114152])
+          Path('src/events.js').write_bytes(js[4553518:4563526])
+          Path('src/files/Inter-LICENSE.txt').write_bytes(html[139541:144018])
+          Path('src/files/Lucide-LICENSE.txt').write_bytes(html[144018:147226])
+          Path('src/files/brand.svg').write_bytes(base64.b64decode(html[102237:106217]))
+          Path('src/files/icons.svg').write_bytes(html[96180:101843])
+          Path('src/files/inter-latin-wght-normal.woff2').write_bytes(base64.b64decode(html[459:64951]))
+          Path('src/flowers.js').write_bytes(js[4488109:4493846])
+          Path('src/garden.js').write_bytes(html[121059:127968])
+          Path('src/growth.js').write_bytes(js[4500017:4508273])
+          Path('src/head.html').write_bytes(html[0:146])
+          Path('src/header.html').write_bytes(html[102080:102211] + b'BRAND' + html[106217:106902])
+          Path('src/instrument.js').write_bytes(js[4478864:4484374])
+          Path('src/math.js').write_bytes(js[4485388:4485669])
+          Path('src/motion.js').write_bytes(html[127969:136078])
+          Path('src/play.js').write_bytes(js[4508274:4509215] + b'FULL_PIECE' + js[4531611:4540674])
+          Path('src/pointer.js').write_bytes(js[4487978:4488108])
+          Path('src/preview.js').write_bytes(html[136079:139437])
+          Path('src/score.js').write_bytes(js[4485670:4487977])
+          Path('src/selection.js').write_bytes(js[4540675:4547932])
+          Path('src/sky.js').write_bytes(html[114162:116987])
+          Path('src/stage.html').write_bytes(html[107317:107428])
+          Path('src/style.css').write_bytes(html[399:436] + b'INTER_FONT' + html[64951:96171])
+          Path('src/versions.js').write_bytes(js[4547933:4553517])
+          Path('src/viewport.js').write_bytes(js[4484375:4485387])
+          Path('src/build.cjs').write_text(r'''// 直接使用随站点保存的原图和声音，重建第 144 版。
+          const fs=require('node:fs');
+          process.chdir(__dirname);
+          const read=p=>fs.readFileSync(p,'utf8');
+          const out='../docs/';
+          const textures=['081','082','082','085','091'].map((version,index)=>
+           '<img hidden id="art'+index+'" src="art'+index+'.png" alt="" data-edition="'+version+'">'
+          ).join('\n')+[0,1].map(i=>'<img hidden id="parts'+i+'" src="parts'+i+'.png" alt="">').join('');
+          const entry='<canvas id="arrival" role="button" tabindex="0" aria-label="向下拉花铃进入花琴，也可以按向下键或回车"></canvas><audio id="overture" preload="auto" src="harp.mp3"></audio>';
+          const intro='const startArrival=(()=>{\n'+['bell','garden','motion','preview'].map(file=>read(file+'.js')).join('\n')+'\n})();';
+          const js=[read('audio.js'),read('instrument.js'),
+           read('viewport.js'),read('math.js'),
+           read('score.js'),read('pointer.js'),
+           read('flowers.js'),read('compose.js'),read('growth.js'),read('play.js').replace('FULL_PIECE',read('concert.json')),read('selection.js'),read('versions.js'),read('events.js')].join('\n');
+          new Function(js);
+          fs.writeFileSync(out+'harp.js',js);
+          const encoded=(file,type)=>'data:'+type+';base64,'+fs.readFileSync(file).toString('base64');
+          const header=read('header.html').replace('BRAND',encoded('files/brand.svg','image/svg+xml'));
+          const css=read('style.css').replace('INTER_FONT',encoded('files/inter-latin-wght-normal.woff2','font/woff2'));
+          const html=read('head.html')+'<title>Bloom Strings · 弦上花开 · 渐变 02</title>\n<meta name="version" content="渐变 02 · 144">\n<meta name="description" content="向下拉动花铃，拨响十四根琴弦。自由弹奏或跟随旋律，让花朵在弦上生长。">\n<style>'+css+
+           '</style>\n'+read('files/icons.svg')+'<main class="opening" data-version="渐变 02">'+entry+header+
+           textures+read('stage.html')+
+           read('controls.html')+'\n<script>\n' +read('sky.js')+intro+'\n</script>\n<script defer src="harp.js?v=gradient-02-144" onerror="arrivalFailed()"></script>\n<!--\n'+
+           read('files/Inter-LICENSE.txt')+read('files/Lucide-LICENSE.txt')+'\n--></html>\n';
+          fs.writeFileSync(out+'index.html',html);
+
+
+          ''', encoding='utf-8')
+          Path('README.md').write_text(r'''# 弦上花开 · Bloom Strings
+
+          [开始弹奏](https://chenxintong0124.github.io/bloom-strings/) · [备用入口](https://xianshang-huakai.chen740888876.chatgpt.site/)
+
+          向下拉动花铃，或按回车键进入。点击花铃弹奏，按住拖动连弹。自由弹奏的工具栏会在本次拨响第一音后出现。切换到「选曲跟弹」可以试听并跟随曲目演奏。
+
+          ## 版本与资源
+
+          默认入口为「渐变 02」第 144 版。网页无需登录，演奏与历史版本只保存在当前浏览器和当前网址下，两个入口的记录各自独立。
+
+          - `docs/` 是可直接发布的完整网站，含原琴及四种盛开图、叶芽和花头、入场音乐、琴音采样、曲谱、图标及字体。
+          - `docs/gradient-01/` 保留「渐变 01」旧版入口，共用上一级的图像与入场音乐。
+          - `src/` 是可编辑的第 144 版源码。琴音采样来自 Versilian Studios 的 VCSL 音源库，出处和许可见 `src/audio.js`。字体和图标许可保存在 `src/files/`。
+
+          ## 本地运行与迁移
+
+          下载仓库并解压，在仓库根目录运行以下命令，使用浏览器访问 <http://localhost:8080/>。
+
+          ```sh
+          python3 -m http.server 8080 --directory docs
+          ```
+
+          如果编辑了源码，用 Node.js（脚本运行环境）执行以下命令重新生成网页和演奏脚本。无需额外下载依赖。
+
+          ```sh
+          node src/build.cjs
+          ```
+
+          将整个 `docs/` 目录内的文件和子目录原样复制到任意静态网站空间即可迁移。本仓库的 GitHub Pages（静态网页托管）使用 `main` 主分支下的 `/docs` 目录。
+          ''', encoding='utf-8')
+          PY
+          git add docs src README.md
+          test "$(git write-tree --prefix=docs/)" = "584987d810b0bdd9e0d8e815299bd85eff65073f"
+          test "$(git write-tree --prefix=src/)" = "a39693a9d26503e7f7ee94b69ae9ee656ceb6a34"
+          test "$(git hash-object README.md)" = "d62dd580c0ab222303d251f0b408230691bfca41"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "弦上花开第 144 版 · 发布网页、花琴原图、音源及可独立构建的源码"
+          git push origin HEAD:main
