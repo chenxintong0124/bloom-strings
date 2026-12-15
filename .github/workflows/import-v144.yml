@@ -16,12 +16,12 @@ jobs:
         shell: bash
         run: |
           set -eu
-          test ! -e docs && test ! -e src || exit 0
+          test ! -e docs/harp.js && test ! -e src || exit 0
           python3 - <<'PY'
           from pathlib import Path
           import subprocess, hashlib, base64
 
-          # 导入已发布的静态文件，去掉托管平台在网页末尾添加的脚本。
+          # 网页使用核对过的本地原文，仅从线上读取图片、音源和演奏脚本。
           site = 'https://xianshang-huakai.chen740888876.chatgpt.site/'
           for name, size, digest in [
               ('art0.png', 1861203, 'dbd59430aa55ad47d031b2a3ed15f7188fa909983e650548bba24c82eb723802'),
@@ -30,7 +30,7 @@ jobs:
               ('art3.png', 2327276, '3ff0aa6c588375842086a27eaf81041a59e653783e4110d391fd646159eb0ded'),
               ('art4.png', 2479519, 'bd97f1699fd0f3ce6d2a8acc4a611cbdc0b3303a3aa8fafc7cf097b00cff0bb4'),
               ('gradient-01/harp.js', 4556202, 'abde1f1a1208051b919009a42b702341be50807d4e48104711f6581cdcb1eb4b'),
-              ('gradient-01/index.html', 140025, '3c4408e7d39b219acc77377764a1b2dd523c70d81fa5787a8a3b7dca98c2a4ef'),
+              ('gradient-01/index.html', 140028, 'dae36e3428dcf126aa31a885b76a396eea7f19713bf8e65b62c2b340fa0f411b'),
               ('harp.js', 4563526, 'f5871ed8e8ca22df2284d3c81d6d34c63a52de5d0816690566fd07511deab81d'),
               ('harp.mp3', 121868, 'daaead4f44068297534c5633ae4bc078cc578caf7eb715a5a1490fd7fb6ff1c0'),
               ('index.html', 147238, 'a620b74aab4c11ea654321786feea937e167b8e142ffc2bc53b1da7450a4d125'),
@@ -40,13 +40,12 @@ jobs:
               path = Path('docs', name)
               path.parent.mkdir(parents=True, exist_ok=True)
               print('Verifying', name, flush=True)
-              data = subprocess.check_output(['curl', '-fsS', '--retry', '3', '--max-time', '60', site + name])
               if name.endswith('.html'):
-                  data = data[:size]
-              if hashlib.sha256(data).hexdigest() != digest:
+                  data = path.read_bytes()
+              else:
+                  data = subprocess.check_output(['curl', '-fsS', '--retry', '3', '--max-time', '60', site + name])
+              if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
                   raise ValueError(name)
-              if name == 'gradient-01/index.html':
-                  data = data.replace(b'src="/gradient-01/harp.js"', b'src="harp.js"').replace(b'src="/', b'src="../')
               path.write_bytes(data)
           Path('docs/.nojekyll').touch()
 
